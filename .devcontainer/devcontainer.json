@@ -1,0 +1,81 @@
+{
+  "name": "stack-board-dev",
+
+  // Docker Compose 설정
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+
+  // Features - 표준화된 도구 설치
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+
+  // VSCode 설정
+  "customizations": {
+    "vscode": {
+      "settings": {
+        // 터미널 설정
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "terminal.integrated.profiles.linux": {
+          "zsh": {
+            "path": "/bin/zsh"
+          }
+        },
+
+        // Tailwind CSS 사용시 불필요한 경고 제거
+        "css.validate": false,
+        "scss.validate": false,
+        "css.lint.unknownAtRules": "ignore",
+        "scss.lint.unknownAtRules": "ignore",
+
+        // 에디터 설정
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.codeActionsOnSave": {
+          "source.fixAll.eslint": true
+        }
+      },
+
+      // 필수 확장 프로그램
+      "extensions": [
+        // 코드 품질
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+
+        // 개발 도구
+        "ms-vscode.vscode-typescript-next",
+        "bradlc.vscode-tailwindcss",
+
+        // Git 도구
+        "eamodio.gitlens",
+        "donjayamanne.githistory",
+
+        // 유틸리티
+        "ms-azuretools.vscode-docker",
+        "csstools.postcss"
+      ]
+    }
+  },
+
+  // 포트 포워딩 (주요 개발 서버 포트)
+  // "forwardPorts": [3000, 3001, 4000, 5173, 8080, 9229],
+  // "portsAttributes": {
+  //   "3000": { "label": "Development Server" },
+  //   "5173": { "label": "Vite Dev Server" },
+  //   "9229": { "label": "Node Debug" }
+  // },
+
+  // 컨테이너 생성 후 실행 명령
+  "postCreateCommand": "/bin/bash ./.devcontainer/postCreateCommand.sh"
+
+  // 환경 변수
+  // "remoteEnv": {
+  //   "NODE_ENV": "development"
+  // },
+
+  // 컨테이너 사용자
+  // "remoteUser": "vscode"
+}
