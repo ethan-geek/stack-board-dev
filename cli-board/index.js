@@ -1,3 +1,4 @@
+
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
@@ -30,23 +31,24 @@ function writePosts(posts) {
 
 /**
  * Adds a new post.
- * @param {string} title The title of the post.
- * @param {string} content The content of the post.
+ * @param {readline.Interface} rl The readline interface.
  */
-function addPost(title, content) {
+async function addPost(rl) {
+  const title = await question(rl, '제목을 입력하세요: ');
   const posts = readPosts();
   const existingPost = posts.find(post => post.title === title);
   if (existingPost) {
     console.log('오류: 동일한 제목의 게시글이 이미 존재합니다.');
     return;
   }
+  const content = await question(rl, '내용을 입력하세요: ');
   posts.push({ title, content });
   writePosts(posts);
   console.log('새 게시글이 성공적으로 추가되었습니다!');
 }
 
 /**
- * Lists all posts.
+ * Lists all posts with their content.
  */
 function listPosts() {
   const posts = readPosts();
@@ -55,37 +57,31 @@ function listPosts() {
     return;
   }
   posts.forEach((post, index) => {
-    console.log(`${index + 1}. ${post.title}`);
+    console.log(`${index + 1}. 제목: ${post.title}`);
+    console.log(`   내용: ${post.content}`);
   });
 }
 
 /**
- * Reads a post.
- * @param {string} title The title of the post to read.
- */
-function readPost(title) {
-  const posts = readPosts();
-  const post = posts.find(post => post.title === title);
-  if (!post) {
-    console.log('오류: 해당 제목의 게시글을 찾을 수 없습니다.');
-    return;
-  }
-  console.log(`제목: ${post.title}`);
-  console.log(`내용: ${post.content}`);
-}
-
-/**
  * Updates a post.
- * @param {string} title The title of the post to update.
- * @param {string} newContent The new content of the post.
+ * @param {readline.Interface} rl The readline interface.
  */
-function updatePost(title, newContent) {
+async function updatePost(rl) {
+  const title = await question(rl, '수정할 게시글의 제목을 입력하세요: ');
   const posts = readPosts();
   const postIndex = posts.findIndex(post => post.title === title);
   if (postIndex === -1) {
     console.log('오류: 해당 제목의 게시글을 찾을 수 없습니다.');
     return;
   }
+  const newTitle = await question(rl, '새 제목을 입력하세요: ');
+  const existingPost = posts.find(post => post.title === newTitle);
+  if (existingPost) {
+    console.log('오류: 동일한 제목의 게시글이 이미 존재합니다.');
+    return;
+  }
+  const newContent = await question(rl, '새 내용을 입력하세요: ');
+  posts[postIndex].title = newTitle;
   posts[postIndex].content = newContent;
   writePosts(posts);
   console.log('게시글이 성공적으로 수정되었습니다.');
@@ -93,9 +89,10 @@ function updatePost(title, newContent) {
 
 /**
  * Deletes a post.
- * @param {string} title The title of the post to delete.
+ * @param {readline.Interface} rl The readline interface.
  */
-function deletePost(title) {
+async function deletePost(rl) {
+  const title = await question(rl, '삭제할 게시글의 제목을 입력하세요: ');
   const posts = readPosts();
   const filteredPosts = posts.filter(post => post.title !== title);
   if (posts.length === filteredPosts.length) {
@@ -111,12 +108,9 @@ function deletePost(title) {
  */
 function showHelp() {
   console.log(`
-  Usage: node index.js [command] [options]
-
   Commands:
     add - Add a new post
     list - List all posts
-    read - Read a post
     update - Update a post
     delete - Delete a post
     help - Show help message
@@ -124,64 +118,54 @@ function showHelp() {
   `);
 }
 
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout
-});
+/**
+ * Prompts a question to the user and returns the answer.
+ * @param {readline.Interface} rl The readline interface.
+ * @param {string} query The question to ask.
+ * @returns {Promise<string>} The user's answer.
+ */
+function question(rl, query) {
+  return new Promise((resolve) => {
+    rl.question(query, resolve);
+  });
+}
 
-function main() {
-  showHelp();
-  rl.on('line', (line) => {
-    const [command, ...args] = line.trim().split(' ');
-    switch (command) {
+async function main() {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout
+  });
+
+  console.log('Welcome to CLI Board!');
+
+  while (true) {
+    showHelp();
+    const command = await question(rl, '명령어를 입력하세요: ');
+
+    switch (command.trim()) {
       case 'add':
-        rl.question('제목을 입력하세요: ', (title) => {
-          rl.question('내용을 입력하세요: ', (content) => {
-            addPost(title, content);
-            showHelp();
-          });
-        });
+        await addPost(rl);
         break;
       case 'list':
         listPosts();
-        showHelp();
-        break;
-      case 'read':
-        rl.question('조회할 게시글의 제목을 입력하세요: ', (title) => {
-          readPost(title);
-          showHelp();
-        });
         break;
       case 'update':
-        rl.question('수정할 게시글의 제목을 입력하세요: ', (title) => {
-          rl.question('새 내용을 입력하세요: ', (newContent) => {
-            updatePost(title, newContent);
-            showHelp();
-          });
-        });
+        await updatePost(rl);
         break;
       case 'delete':
-        rl.question('삭제할 게시글의 제목을 입력하세요: ', (title) => {
-          deletePost(title);
-          showHelp();
-        });
+        await deletePost(rl);
         break;
       case 'help':
         showHelp();
         break;
       case 'exit':
         rl.close();
-        break;
+        return;
       default:
-        showHelp();
+        console.log('알 수 없는 명령어입니다.');
         break;
     }
-  });
-
-  rl.on('close', () => {
-    console.log('프로그램을 종료합니다.');
-    process.exit(0);
-  });
+  }
 }
 
 main();

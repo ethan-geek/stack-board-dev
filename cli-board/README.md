@@ -19,9 +19,8 @@ The program will start in interactive mode, showing a menu of available commands
 ### Commands
 
 *   `add`: Add a new post
-*   `list`: List all posts
-*   `read`: Read a post
-*   `update`: Update a post
+*   `list`: List all posts with their content
+*   `update`: Update a post's title and content
 *   `delete`: Delete a post
 *   `help`: Show help message
 *   `exit`: Exit the program

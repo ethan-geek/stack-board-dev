@@ -18,6 +18,16 @@ services:
       # This is where VS Code should expect to find your project's source code and the value of "workspaceFolder" in .devcontainer/devcontainer.json
       - ..:/workspace:cached
 
+      # --- 아래 내용이 추가/수정되었습니다 ---
+
+      # 로컬의 Git 설정을 컨테이너와 공유합니다 (읽기 전용).
+      # 이렇게 하면 user.name, user.email 등이 자동으로 설정됩니다.
+      - ~/.gitconfig:/home/vscode/.gitconfig:ro
+
+      # 로컬의 SSH 키와 관련 설정을 컨테이너와 공유합니다 (읽기 전용).
+      # 이를 통해 private repository에 암호 없이 접근할 수 있습니다.
+      - ~/.ssh:/home/vscode/.ssh:ro
+
       # Uncomment the next line to use Docker from inside the container. See https://aka.ms/vscode-remote/samples/docker-from-docker-compose for details.
       # - /var/run/docker.sock:/var/run/docker.sock
 
