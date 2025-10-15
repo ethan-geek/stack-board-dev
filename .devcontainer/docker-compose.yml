@@ -13,46 +13,45 @@ services:
     #   PORT: 3000
     # ports:
     #   - 3000:3000
-
+    # 🔧 네트워크 추가
+    networks:
+      - dev-network
+    depends_on:
+      - serena
     volumes:
       # This is where VS Code should expect to find your project's source code and the value of "workspaceFolder" in .devcontainer/devcontainer.json
       - ..:/workspace:cached
-
-      # --- 아래 내용이 추가/수정되었습니다 ---
-
-      # 로컬의 Git 설정을 컨테이너와 공유합니다 (읽기 전용).
-      # 이렇게 하면 user.name, user.email 등이 자동으로 설정됩니다.
+      - ~/.ssh:/home/vscode/.ssh:ro
       - ~/.gitconfig:/home/vscode/.gitconfig:ro
 
-      # 로컬의 SSH 키와 관련 설정을 컨테이너와 공유합니다 (읽기 전용).
-      # 이를 통해 private repository에 암호 없이 접근할 수 있습니다.
-      - ~/.ssh:/home/vscode/.ssh:ro
-
-      # Uncomment the next line to use Docker from inside the container. See https://aka.ms/vscode-remote/samples/docker-from-docker-compose for details.
-      # - /var/run/docker.sock:/var/run/docker.sock
-
-    # Overrides default command so things don't shut down after the process ends.
-    # command: /bin/sh -c "while sleep 1000; do :; done"
     command: sleep infinity
 
-    # Runs app on the same network as the service container, allows "forwardPorts" in devcontainer.json function.
-    # network_mode: service:another-service
-
-    # Use "forwardPorts" in **devcontainer.json** to forward an app port locally.
-    # (Adding the "ports" property to this file will not forward from a Codespace.)
-
-    # Uncomment the next line to use a non-root user for all processes - See https://aka.ms/vscode-remote/containers/non-root for details.
-    # user: vscode
-
-    # Uncomment the next four lines if you will use a ptrace-based debugger like C++, Go, and Rust.
-    # cap_add:
-    #   - SYS_PTRACE
-    # security_opt:
-    #   - seccomp:unconfined
-
-  # You can include other services not opened by VS Code as well
-  # another-service:
-  #   image: mongo:latest
-  #   restart: unless-stopped
-
+  serena:
+    image: ghcr.io/oraios/serena:latest
+    container_name: serena-mcp-server
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    networks:
+      - dev-network
+    command:
+      [
+        'serena',
+        'start-mcp-server',
+        '--transport',
+        'streamable-http',
+        '--port',
+        '8080',
+      ]
+    volumes:
+      - ..:/workspace:cached
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:8080/ || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+networks:
+  dev-network:
+    driver: bridge
   # As in the "app" service, use "forwardPorts" in **devcontainer.json** to forward an app port locally.

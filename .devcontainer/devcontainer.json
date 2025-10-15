@@ -7,6 +7,9 @@
   "workspaceFolder": "/workspace",
   "shutdownAction": "stopCompose",
 
+  // 추가: serena도 함께 실행
+  "runServices": ["app", "serena"],
+
   // Features - 표준화된 도구 설치
   "features": {
     "ghcr.io/devcontainers/features/node:1": {},
@@ -69,7 +72,14 @@
   // },
 
   // 컨테이너 생성 후 실행 명령
-  "postCreateCommand": "/bin/bash ./.devcontainer/postCreateCommand.sh"
+  "postCreateCommand": "/bin/bash ./.devcontainer/postCreateCommand.sh",
+  "mounts": [
+    // ✅ 메인 .gitconfig
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.gitconfig-base,target=/home/vscode/.gitconfig,type=bind,consistency=cached",
+
+    // SSH 키
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/home/vscode/.ssh,type=bind,consistency=cached,readonly"
+  ]
 
   // 환경 변수
   // "remoteEnv": {

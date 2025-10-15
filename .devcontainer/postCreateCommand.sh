@@ -51,7 +51,9 @@ fi
 # nx 및 claude-code 설치
 echo "Installing global packages: @anthropic-ai/claude-code and @google/gemini-cli..."
 
+
 pnpm add -g @anthropic-ai/claude-code
-npm install -g @google/gemini-cli
+pnpm add -g @google/gemini-cli
+
 
 echo "postCreateCommand script finished successfully!"
