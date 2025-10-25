@@ -1,0 +1,42 @@
+# ========================================
+# Dev Container 보안 설정
+# ========================================
+
+# 환경 변수 파일 (API 키 포함)
+.env
+.env.local
+.env.*.local
+
+# Claude Code 설정 (로컬 설정)
+.claude/
+.config/claude/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE 설정
+.vscode/settings.json
+.idea/
+
+# OS 파일
+.DS_Store
+Thumbs.db
+
+# 임시 파일
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+
+# 빌드 출력
+dist/
+build/
+*.tgz
+
+# 테스트 커버리지
+coverage/
+.nyc_output/

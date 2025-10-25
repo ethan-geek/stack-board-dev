@@ -38,7 +38,7 @@
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "esbenp.prettier-vscode",
         "editor.codeActionsOnSave": {
-          "source.fixAll.eslint": true
+          "source.fixAll.eslint": "explicit"
         }
       },
 
@@ -74,11 +74,17 @@
   // 컨테이너 생성 후 실행 명령
   "postCreateCommand": "/bin/bash ./.devcontainer/postCreateCommand.sh",
   "mounts": [
-    // ✅ 메인 .gitconfig
-    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.gitconfig-base,target=/home/vscode/.gitconfig,type=bind,consistency=cached",
+    // Git 설정 (readonly)
+    "source=${localEnv:HOME}/.gitconfig-base,target=/home/vscode/.gitconfig,type=bind,consistency=cached",
 
-    // SSH 키
-    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/home/vscode/.ssh,type=bind,consistency=cached,readonly"
+    // SSH 키 (readonly)
+    "source=${localEnv:HOME}/.ssh,target=/home/vscode/.ssh,type=bind,consistency=cached,readonly",
+
+    // Claude Code 구독 인증 세션 마운트 (읽기/쓰기)
+    "source=${localEnv:HOME}/.config/claude,target=/home/vscode/.config/claude,type=bind,consistency=cached",
+
+    // Gemini CLI 설정 마운트 (읽기/쓰기)
+    "source=${localEnv:HOME}/.gemini,target=/home/vscode/.gemini,type=bind,consistency=cached"
   ]
 
   // 환경 변수

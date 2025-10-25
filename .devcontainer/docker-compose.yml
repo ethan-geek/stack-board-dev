@@ -14,15 +14,24 @@ services:
     # ports:
     #   - 3000:3000
     # 🔧 네트워크 추가
+    # 환경 변수 - .env 파일에서 로드
+    env_file:
+      - .env
+
+    environment:
+      - NODE_ENV=development
+      - SERENA_MCP_URL=http://serena:8080
+    # 네트워크 설정
     networks:
       - dev-network
+
+    # Serena가 준비될 때까지 대기
     depends_on:
       - serena
     volumes:
       # This is where VS Code should expect to find your project's source code and the value of "workspaceFolder" in .devcontainer/devcontainer.json
       - ..:/workspace:cached
-      - ~/.ssh:/home/vscode/.ssh:ro
-      - ~/.gitconfig:/home/vscode/.gitconfig:ro
+      - node_modules:/workspace/${PROJECT_SUBDIR}/node_modules
 
     command: sleep infinity
 
@@ -30,8 +39,11 @@ services:
     image: ghcr.io/oraios/serena:latest
     container_name: serena-mcp-server
     restart: unless-stopped
-    ports:
-      - '8080:8080'
+    # ports:
+    #   - '8080:8080'
+    # 내부 네트워크만 사용 (보안 강화)
+    expose:
+      - '8080'
     networks:
       - dev-network
     command:
@@ -47,11 +59,14 @@ services:
       - ..:/workspace:cached
     healthcheck:
       test: ['CMD-SHELL', 'curl -f http://localhost:8080/ || exit 1']
-      interval: 15s
+      interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 30s
+      start_period: 20s
 networks:
   dev-network:
     driver: bridge
   # As in the "app" service, use "forwardPorts" in **devcontainer.json** to forward an app port locally.
+volumes:
+  # Node.js 모듈 캐싱 (파일 I/O 성능 향상)
+  node_modules:
