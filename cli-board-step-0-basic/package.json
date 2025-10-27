@@ -1,0 +1,12 @@
+{
+  "name": "cli-board",
+  "version": "1.0.0",
+  "description": "A simple CLI board program",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
